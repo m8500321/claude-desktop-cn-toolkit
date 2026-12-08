@@ -1,0 +1,71 @@
+# Claude Desktop 中文环境体检与自救工具箱 (`claude-desktop-cn-toolkit`)
+
+面向国内 Windows / macOS 用户的 **Claude Desktop 原生桌面版** 开源环境体检工具、常见报错排查手册与账号封禁/KYC 自救指南。
+
+> **在线免费工具（GitHub Pages）**：[Claude 封号/KYC 快速诊断台 & 英文申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/?utm_source=github&utm_medium=readme&utm_campaign=cn_toolkit)
+
+---
+
+## 核心功能
+
+1. **一键只读环境体检（`doctor.ps1` / `doctor.sh`）**
+   - 检查本机是否已安装官方原版 Claude Desktop 及当前版本号；
+   - 校验客户端官方数字签名（Windows 核验 `Anthropic, PBC`；macOS 核验 Team ID `Q6L2SF6YDW`）；
+   - 排查策略优先级冲突（Windows `HKLM` / `HKCU` 托管策略与 `%LOCALAPPDATA%\Claude-3p\configLibrary`；macOS `/Library/Managed Preferences` 与 `~/Library/Application Support/Claude-3p/configLibrary`）；
+   - 检测后台残留托盘进程（解决修改配置后重启不生效、打开白屏的高频问题）。
+2. **封号 / KYC / 银行卡拒付自救手册**
+   - 区分地区限制、Stripe 支付风控、Persona KYC 与普通限额提示；
+   - 提供可复制的英文申诉邮件模板，以及 App Store / Google Play 订阅退款路径。
+3. **3P（第三方推理）网关模式参考**
+   - 整理官方公开的 3P 托管策略键说明与国内外常见接入方式对比。
+
+---
+
+## 快速使用：本机只读体检
+
+> 脚本全程只读，**不会修改任何注册表、系统安全策略或客户端文件**。
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/m8500321/claude-desktop-cn-toolkit.git
+cd claude-desktop-cn-toolkit
+powershell -ExecutionPolicy Bypass -File .\scripts\doctor.ps1
+```
+
+### macOS (终端)
+
+```bash
+git clone https://github.com/m8500321/claude-desktop-cn-toolkit.git
+cd claude-desktop-cn-toolkit
+bash ./scripts/doctor.sh
+```
+
+---
+
+## 常见问题速查
+
+| 现象 | 常见原因 | 建议排查动作 |
+| --- | --- | --- |
+| 打开客户端停在 `claude.ai` 登录页 | 1. 未启用 3P 托管策略/本地配置；<br/>2. 旧托盘进程未彻底退出 | 彻底退出任务栏/菜单栏中的 Claude 进程后重开，或运行 `doctor` 脚本检查策略来源 |
+| 弹出 `Your card was declined` | 国内发卡行被 Stripe 拦截，或虚拟卡 BIN 段触发风控 | 勿短时间连续换卡重试（会累积风控分），检查 3DS 验证或改用应用商店内购 |
+| 收到 `Account Disabled` 或要求 KYC | IP 跳动/机房段、地区政策限制或多人拼车连坐 | 前往 [在线申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/) 准备英文申诉材料，付费用户同步保留订单凭证 |
+| 对话频繁提示 `Limit reached` | 触发 Pro/Max 5 小时滚动窗口上限，或上下文未命中缓存 | 开启新窗口精简上下文，或对长任务改用支持 Prompt Caching 的按量接口 |
+
+---
+
+## 关于国内使用原生 Claude Desktop 的几种思路对比
+
+如果原有个人账号仍在申诉等待期，或者日常工作（桌面端 Code / Cowork）不能因为账号风控随时中断，社区常见有三条路径：
+
+| 方案 | 优点 | 需要注意的点 |
+| --- | --- | --- |
+| **自养官方 Pro / Max** | 官方原生订阅，月费封顶 | 需海外手机/支付通道与稳定网络环境，仍有突发 KYC 或地区风控风险 |
+| **开源工具 + 通用 API 中转** | 门槛低，支持按量 | 多需自行排查客户端环境变量、3P 配置及 Prompt Caching 兼容性 |
+| **原生 3P 桌面接入服务（如 [CChello](https://cchello.com/?utm_source=github&utm_medium=oss&utm_campaign=cn_toolkit)）** | 无需个人 Anthropic 账号与外币卡，国内直连；保留官方原版客户端（支持 Cowork 与桌面端 Code），一条命令自动配置且支持按量计费、新号有免费体验金 | 属于独立第三方 3P 服务；重度高频使用需关注按量成本与单次上下文长度 |
+
+---
+
+## License
+
+MIT License

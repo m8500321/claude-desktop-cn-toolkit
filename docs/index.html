@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude 封号 / KYC 免费诊断台 & 英文申诉信生成器</title>
+  <meta name="description" content="免费排查 Claude 账号停用、Persona KYC 验证、Stripe 信用卡拒付与 Claude Desktop 安装故障，一键生成规范英文申诉信。">
+  <style>
+    :root { --bg:#faf9f5; --card:#ffffff; --text:#1e1d1a; --muted:#6b665d; --accent:#c6613f; --border:#e6e1d6; --soft:#f4efe6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { font-size:28px; margin:0 0 8px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:0 0 28px; font-size:15px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:20px; box-shadow:0 2px 10px rgba(0,0,0,0.02); }
+    .card h2 { font-size:18px; margin:0 0 14px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab { border:1px solid var(--border); background:var(--bg); color:var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; font-size:14px; }
+    .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .diag-box { background:var(--soft); border-radius:10px; padding:16px 18px; font-size:14px; }
+    .diag-box ul { margin:8px 0 0; padding-left:20px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:640px){ .row{ grid-template-columns:1fr; } }
+    textarea { width:100%; min-height:210px; padding:12px; border:1px solid var(--border); border-radius:8px; font-family:ui-monospace,Consolas,monospace; font-size:13px; margin-top:12px; line-height:1.55; }
+    .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-size:14px; text-decoration:none; margin-top:12px; }
+    .btn-ghost { background:#fff; color:var(--text); border:1px solid var(--border); margin-left:8px; }
+    .backup-card { border-left:4px solid var(--accent); background:#fffaf5; }
+    .muted { color:var(--muted); font-size:13px; }
+    footer { margin-top:32px; font-size:13px; color:var(--muted); text-align:center; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Claude 封号 / KYC 免费诊断台 &amp; 申诉信生成器</h1>
+    <p class="sub">纯本地静态工具（不收集任何账号或邮箱）。先分清问题类型走官方正规处理，再决定备选方案。</p>
+
+    <div class="card">
+      <h2>1. 症状快速诊断</h2>
+      <div class="tabs" id="symptom-tabs">
+        <button class="tab active" data-key="disabled">提示 Account Disabled（账号停用）</button>
+        <button class="tab" data-key="kyc">弹出 Persona KYC 身份验证</button>
+        <button class="tab" data-key="card">Your card was declined（拒付）</button>
+        <button class="tab" data-key="desktop">Desktop 安装白屏 / 配置不生效</button>
+      </div>
+      <div class="diag-box" id="diag-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 英文申诉信一键生成</h2>
+      <div class="row">
+        <div>
+          <label for="email">被封账号邮箱（仅在本地生成文本）</label>
+          <input id="email" placeholder="your-email@gmail.com">
+        </div>
+        <div>
+          <label for="date">发现异常日期</label>
+          <input id="date" placeholder="December 8, 2026">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="usecase">主要使用场景（如实填写更易通过）</label>
+          <select id="usecase">
+            <option value="software engineering, code review, and technical documentation">软件开发与代码审查</option>
+            <option value="academic literature reading and research data organization">科研文献整理与学术写作</option>
+            <option value="document drafting, spreadsheet analysis, and daily office productivity">文档撰写与日常办公分析</option>
+          </select>
+        </div>
+        <div>
+          <label for="billing">付费方式</label>
+          <select id="billing">
+            <option value="Apple App Store subscription">Apple App Store 内购订阅</option>
+            <option value="Google Play subscription">Google Play 订阅</option>
+            <option value="Credit/Debit card via Stripe">银行卡直接订阅</option>
+            <option value="Free tier account">免费版账号</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="appeal-text" readonly></textarea>
+      <div>
+        <button class="btn" id="copy-btn">复制英文申诉信</button>
+        <a class="btn btn-ghost" href="https://github.com/m8500321/claude-desktop-cn-toolkit" target="_blank" rel="noopener">下载本机体检脚本</a>
+      </div>
+    </div>
+
+    <div class="card backup-card">
+      <h2>申诉等待期手头急着干活？</h2>
+      <p>官方人工申诉通常需要 <strong>3–7 个工作日</strong>，且国内网络与外币卡风控仍可能反复触发。如果项目/论文赶着交稿，可以考虑切到支持 Claude Desktop <strong>官方第三方推理（3P Gateway）模式</strong> 的备选方案：</p>
+      <ul>
+        <li>例如社区常用的原生桌面端接入方案 <a href="https://cchello.com/?utm_source=github_pages&utm_medium=tool&utm_campaign=appeal_generator" target="_blank" rel="noopener">CChello（cchello.com）</a>：无需登录个人 Anthropic 账号或绑定外币卡，支持国内直连与官方原版 Claude Desktop（含 Cowork 与桌面端 Code）。</li>
+        <li>邮箱登录即可领免费体验金先试跑真实任务，按实际 Token 用量计费（官方标准费率 5 折、余额不过期），后续不想用也可一条命令无损还原。</li>
+      </ul>
+      <p class="muted">提示：原 Claude.ai 账号的历史记录导出与申诉仍须通过 Anthropic 官方入口办理。</p>
+    </div>
+
+    <footer>
+      开源维护：<a href="https://github.com/m8500321/claude-desktop-cn-toolkit" target="_blank" rel="noopener">m8500321/claude-desktop-cn-toolkit</a> · MIT License
+    </footer>
+  </div>
+
+  <script>
+    const diags = {
+      disabled: `<strong>常见原因：</strong>IP 段被识别为机房/多跳、合租拼车连坐、或绑卡触发支付风控。<br><ul><li><strong>官方处理：</strong>通过 <a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener">Anthropic Safeguards Appeals</a> 提交下方申诉信，或发邮件至 <code>support@anthropic.com</code>。</li><li><strong>挽回费用：</strong>若通过美区 App Store 订阅，可前往 <code>reportaproblem.apple.com</code> 以“账号停用无法使用服务”为由申请退款。</li></ul>`,
+      kyc: `<strong>常见原因：</strong>新号异地登录、Stripe 风险评分升高或地区合规抽查，触发 Persona 活体证件核验。<br><ul><li><strong>官方处理：</strong>仅从自己账号内弹出的官方链接进入，使用本人有效证件原件拍摄（避免反光/裁边）。切勿使用网传假证件，否则会直接永久封禁。</li><li><strong>参考文档：</strong><a href="https://support.claude.com/zh-CN/articles/14328960-claude-%E4%B8%8A%E7%9A%84%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81" target="_blank" rel="noopener">Claude 官方身份验证说明</a>。</li></ul>`,
+      card: `<strong>常见原因：</strong>Anthropic 使用 Stripe 通道，国内发行的 Visa/Mastercard 及大批常见虚拟卡段（BIN）已被风控拦截。<br><ul><li><strong>避坑提醒：</strong>连续换卡失败会迅速抬高风控分，导致直接封号！确认 3DS 验证无误后仍失败，建议停止网页端重试。</li></ul>`,
+      desktop: `<strong>常见原因：</strong>后台托盘进程未彻底退出导致新策略未加载，或网络无法直连官方 API 端点。<br><ul><li><strong>排查动作：</strong>Windows 需检查右下角托盘彻底退出 <code>Claude.exe</code> 后重开；可运行本仓库的 <code>scripts/doctor.ps1</code>（或 macOS <code>doctor.sh</code>）一键只读检测签名与 3P 策略状态。</li></ul>`
+    };
+    const diagEl = document.getElementById('diag-result');
+    function renderDiag(key){ diagEl.innerHTML = diags[key]; }
+    renderDiag('disabled');
+    document.getElementById('symptom-tabs').addEventListener('click', (e) => {
+      if (!e.target.dataset.key) return;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      renderDiag(e.target.dataset.key);
+    });
+
+    function buildAppeal() {
+      const email = document.getElementById('email').value.trim() || '[your-email@example.com]';
+      const date = document.getElementById('date').value.trim() || '[Date]';
+      const usecase = document.getElementById('usecase').value;
+      const billing = document.getElementById('billing').value;
+      const paidLine = billing === 'Free tier account'
+        ? ''
+        : `\nI am a paying subscriber (${billing}), and I rely on Claude Desktop for my daily workflow.`;
+      document.getElementById('appeal-text').value =
+`Subject: Request for Account Review and Reinstatement - ${email}
+
+Dear Anthropic Support Team,
+
+I am writing to respectfully request a manual review of my Claude account (${email}), which was disabled on ${date}.
+
+I use Claude strictly for personal ${usecase}. I have not shared my account credentials, used automated scraping scripts, or knowingly violated Anthropic's Usage Policies.${paidLine}
+
+Could you please review my account status and let me know if it can be reinstated? If identity verification is required, I am happy to complete it through your official portal.
+
+Thank you very much for your time and assistance.
+
+Best regards,
+[Your Name]`;
+    }
+    ['email','date','usecase','billing'].forEach(id => document.getElementById(id).addEventListener('input', buildAppeal));
+    buildAppeal();
+    document.getElementById('copy-btn').addEventListener('click', async () => {
+      const txt = document.getElementById('appeal-text').value;
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '已复制到剪贴板';
+      setTimeout(() => btn.textContent = '复制英文申诉信', 2000);
+    });
+  </script>
+</body>
+</html>
