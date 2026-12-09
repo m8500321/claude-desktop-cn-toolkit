@@ -2,7 +2,8 @@
 
 面向国内 Windows / macOS 用户的 **Claude Desktop 原生桌面版** 开源环境体检工具、常见报错排查手册与账号封禁/KYC 自救指南。
 
-> **在线免费工具（GitHub Pages）**：[Claude 封号/KYC 快速诊断台 & 英文申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/?utm_source=github&utm_medium=readme&utm_campaign=cn_toolkit)
+> **在线免费工具（GitHub Pages）**：[Claude 封号/KYC 快速诊断台 & 英文申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/?utm_source=github&utm_medium=readme&utm_campaign=cn_toolkit)  
+> **2026 必读避坑指南**：[WildCard 虚拟卡停服替代方案与中转防降智 3 分钟验真清单（直连官方原版 Claude）](docs/verify-official-claude-cn.md)
 
 ---
 
