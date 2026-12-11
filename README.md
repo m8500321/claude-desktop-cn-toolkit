@@ -1,6 +1,10 @@
-# Claude Desktop 中文环境体检与自救工具箱 (`claude-desktop-cn-toolkit`)
+# Claude 桌面版中文环境体检与自救工具箱 (`claude-desktop-cn-toolkit`)
 
-面向国内 Windows / macOS 用户的 **Claude Desktop 原生桌面版** 开源环境体检工具、常见报错排查手册与账号封禁/KYC 自救指南。
+[![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![Live Tool](https://img.shields.io/badge/GitHub%20Pages-在线封号%2FKYC%20诊断台-orange.svg)](https://m8500321.github.io/claude-desktop-cn-toolkit/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-blue.svg)](#快速使用本机只读体检)
+
+面向国内 Windows / macOS 用户的 **Claude 桌面版（Claude Desktop）** 开源环境体检工具、常见报错排查手册与账号封禁/KYC 自救指南。
 
 > **在线免费工具（GitHub Pages）**：[Claude 封号/KYC 快速诊断台 & 英文申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/?utm_source=github&utm_medium=readme&utm_campaign=cn_toolkit)  
 > **2026 必读避坑指南**：[WildCard 虚拟卡停服替代方案与中转防降智 3 分钟验真清单（直连官方原版 Claude）](docs/verify-official-claude-cn.md)
@@ -63,10 +67,18 @@ bash ./scripts/doctor.sh
 | --- | --- | --- |
 | **自养官方 Pro / Max** | 官方原生订阅，月费封顶 | 需海外手机/支付通道与稳定网络环境，仍有突发 KYC 或地区风控风险 |
 | **开源工具 + 通用 API 中转** | 门槛低，支持按量 | 多需自行排查客户端环境变量、3P 配置及 Prompt Caching 兼容性 |
-| **原生 3P 桌面接入服务（如 [CChello](https://cchello.com/?utm_source=github&utm_medium=oss&utm_campaign=cn_toolkit)）** | 无需个人 Anthropic 账号与外币卡，国内直连；保留官方原版客户端（支持 Cowork 与桌面端 Code），一条命令自动配置且支持按量计费、新号有免费体验金 | 属于独立第三方 3P 服务；重度高频使用需关注按量成本与单次上下文长度 |
+| **原生 3P 桌面接入服务（如 [CChello](https://cchello.com/?utm_source=github&utm_medium=oss&utm_campaign=cn_toolkit)）** | 邮箱验证码开户，无需海外信用卡；通过网关接入官方原版 Claude 桌面版（安装脚本校验官方安装包签名），按实际用量计费，支持先试用体验 | 属于独立第三方网关服务，服务范围限于 Claude 桌面版；重度高频使用需关注按量成本与单次上下文长度 |
+
+---
+
+## 配套开源工具矩阵（MIT 开源）
+
+- **[`claude-cowork-cn-workflows`](https://github.com/m8500321/claude-cowork-cn-workflows)**：8 套 Claude 桌面版 Cowork 中文工作流模板、4 套可安装 Agent Skills 与 [在线 Prompt 定制器](https://m8500321.github.io/claude-cowork-cn-workflows/)
+- **[`token-bill-check`](https://github.com/m8500321/token-bill-check)**：四类 Token（普通输入 / 输出 / 缓存读 / 缓存写）高精度按量账单核对器（[在线计算器](https://m8500321.github.io/token-bill-check/)）
+- **[`delivery-evidence-check`](https://github.com/m8500321/delivery-evidence-check)**：周报、需求与实验记录逐条标出处、查冲突的离线交付核对台（[在线核对台](https://m8500321.github.io/delivery-evidence-check/)）
 
 ---
 
 ## License
 
-MIT License
+本项目采用 [MIT License](LICENSE) 开源许可。

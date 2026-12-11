@@ -1,0 +1,23 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check doctor.sh syntax
+        run: bash -n scripts/doctor.sh
+      - name: Check required files exist
+        run: |
+          test -f LICENSE
+          test -f README.md
+          test -f SKILL.md
+          test -f docs/index.html
+          test -f scripts/doctor.ps1
+          test -f scripts/doctor.sh
