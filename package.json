@@ -1,0 +1,36 @@
+{
+  "name": "claude-desktop-doctor",
+  "version": "1.1.0",
+  "description": "Read-only diagnostics for official Claude Desktop on Windows & macOS: verifies Anthropic digital signature, 3P policy precedence, and lingering tray processes.",
+  "bin": {
+    "claude-desktop-doctor": "./bin/claude-desktop-doctor.js"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "claude",
+    "claude-desktop",
+    "anthropic",
+    "diagnostics",
+    "troubleshooting",
+    "claude-skills",
+    "cowork"
+  ],
+  "homepage": "https://m8500321.github.io/claude-desktop-cn-toolkit/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/m8500321/claude-desktop-cn-toolkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/m8500321/claude-desktop-cn-toolkit/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

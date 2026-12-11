@@ -30,6 +30,12 @@
 
 > 脚本全程只读，**不会修改任何注册表、系统安全策略或客户端文件**。
 
+### 一行命令直接运行（Node.js 18+）
+
+```bash
+npx claude-desktop-doctor
+```
+
 ### Windows (PowerShell)
 
 ```powershell
