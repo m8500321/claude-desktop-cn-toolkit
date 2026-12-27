@@ -3,8 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude 封号 / KYC 免费诊断台 & 英文申诉信生成器</title>
-  <meta name="description" content="免费排查 Claude 账号停用、Persona KYC 验证、Stripe 信用卡拒付与 Claude Desktop 安装故障，一键生成规范英文申诉信。">
+  <title>Claude 封号 / KYC / 5.6 报错免费诊断台 &amp; 英文申诉信生成器</title>
+  <meta name="description" content="免费排查 Claude 账号停用、Persona KYC 验证、Stripe 拒付、Claude Desktop 20.x 安装故障，以及 Opus/Sonnet 5.6 HTTP 403/400 与粘性误拒，一键生成英文申诉信。">
+  <link rel="canonical" href="https://m8500321.github.io/claude-desktop-cn-toolkit/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Claude Desktop 中文诊断台与 5.6 排错工具",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, Windows, macOS",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://m8500321.github.io/claude-desktop-cn-toolkit/",
+    "codeRepository": "https://github.com/m8500321/claude-desktop-cn-toolkit",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
   <style>
     :root { --bg:#faf9f5; --card:#ffffff; --text:#1e1d1a; --muted:#6b665d; --accent:#c6613f; --border:#e6e1d6; --soft:#f4efe6; }
     * { box-sizing:border-box; }
@@ -44,6 +58,8 @@
         <button class="tab" data-key="kyc">弹出 Persona KYC 身份验证</button>
         <button class="tab" data-key="card">Your card was declined（拒付）</button>
         <button class="tab" data-key="desktop">Desktop 安装白屏 / 配置不生效</button>
+        <button class="tab" data-key="c56err">Claude 5.6 报 HTTP 403 / 400</button>
+        <button class="tab" data-key="refusal">5.6 触发安全分类器粘性误拒</button>
       </div>
       <div class="diag-box" id="diag-result"></div>
     </div>
@@ -57,7 +73,7 @@
         </div>
         <div>
           <label for="date">发现异常日期</label>
-          <input id="date" placeholder="December 8, 2026">
+          <input id="date" placeholder="December 28, 2026">
         </div>
       </div>
       <div class="row">
@@ -106,7 +122,9 @@
       disabled: `<strong>常见原因：</strong>IP 段被识别为机房/多跳、合租拼车连坐、或绑卡触发支付风控。<br><ul><li><strong>官方处理：</strong>通过 <a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener">Anthropic Safeguards Appeals</a> 提交下方申诉信，或发邮件至 <code>support@anthropic.com</code>。</li><li><strong>挽回费用：</strong>若通过美区 App Store 订阅，可前往 <code>reportaproblem.apple.com</code> 以“账号停用无法使用服务”为由申请退款。</li></ul>`,
       kyc: `<strong>常见原因：</strong>新号异地登录、Stripe 风险评分升高或地区合规抽查，触发 Persona 活体证件核验。<br><ul><li><strong>官方处理：</strong>仅从自己账号内弹出的官方链接进入，使用本人有效证件原件拍摄（避免反光/裁边）。切勿使用网传假证件，否则会直接永久封禁。</li><li><strong>参考文档：</strong><a href="https://support.claude.com/zh-CN/articles/14328960-claude-%E4%B8%8A%E7%9A%84%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81" target="_blank" rel="noopener">Claude 官方身份验证说明</a>。</li></ul>`,
       card: `<strong>常见原因：</strong>Anthropic 使用 Stripe 通道，国内发行的 Visa/Mastercard 及大批常见虚拟卡段（BIN）已被风控拦截。<br><ul><li><strong>避坑提醒：</strong>连续换卡失败会迅速抬高风控分，导致直接封号！确认 3DS 验证无误后仍失败，建议停止网页端重试。</li></ul>`,
-      desktop: `<strong>常见原因：</strong>后台托盘进程未彻底退出导致新策略未加载，或网络无法直连官方 API 端点。<br><ul><li><strong>排查动作：</strong>Windows 需检查右下角托盘彻底退出 <code>Claude.exe</code> 后重开；可运行本仓库的 <code>scripts/doctor.ps1</code>（或 macOS <code>doctor.sh</code>）一键只读检测签名与 3P 策略状态。</li></ul>`
+      desktop: `<strong>常见原因：</strong>后台托盘进程未彻底退出导致新策略未加载，或网络无法直连官方 API 端点。<br><ul><li><strong>排查动作：</strong>Windows 需检查右下角托盘彻底退出 <code>Claude.exe</code> 后重开；可运行本仓库的 <code>scripts/doctor.ps1</code>（或 macOS <code>doctor.sh</code>）一键只读检测签名与 3P 策略状态。</li></ul>`,
+      c56err: `<strong>常见原因：</strong>2026-12 发布的 <strong>Claude Opus 5.6 / Sonnet 5.6</strong> 引入了两项硬门控：<br><ul><li><strong>HTTP 403（版本过低）：</strong>本机 <code>Claude Code &lt; 2.1.354</code> 或 <code>Desktop &lt; 19.39161.7</code>，请升级至官方原版 <code>Desktop 20.3155.1 + Code 2.1.358</code>（可运行 <code>npx claude-desktop-doctor</code> 自检）。</li><li><strong>HTTP 400（旧参数冲突）：</strong>发送了废弃的 <code>thinking.budget_tokens</code>、<code>thinking.disabled</code>、<code>between_tools</code>、<code>temperature/top_p/top_k</code> 或严格 Schema <code>nullable: true</code>。可使用 <a href="https://m8500321.github.io/claude-5-6-toolkit/" target="_blank" rel="noopener">Claude 5.6 自动迁移工具台</a> 一键修复。</li></ul>`,
+      refusal: `<strong>常见原因：</strong>Opus 5.6 / Sonnet 5.6 启用了更严格的安全分类器，长上下文一旦出现误触发拒答，后续同一窗口容易形成“粘性误拒”或静默降级。<br><ul><li><strong>立即恢复：</strong>切勿在同一对话窗口反复争辩（会强化上下文里的拒答先验），请提炼客观代码上下文开启新会话并固定单档 <code>output_config.effort</code>。</li><li><strong>完整排障手册：</strong>参考 <a href="https://cchello.com/docs/claude-5-6-refusal-sticky-fix?utm_source=github_pages&utm_medium=tool&utm_campaign=cn_toolkit_refusal" target="_blank" rel="noopener">Claude 5.6 粘性误拒排查与无损恢复指南</a>。</li></ul>`
     };
     const diagEl = document.getElementById('diag-result');
     function renderDiag(key){ diagEl.innerHTML = diags[key]; }
