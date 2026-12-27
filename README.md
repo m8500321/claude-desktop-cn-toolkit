@@ -1,7 +1,9 @@
 # Claude 桌面版中文环境体检与自救工具箱 (`claude-desktop-cn-toolkit`)
 
+[![CI](https://github.com/m8500321/claude-desktop-cn-toolkit/actions/workflows/verify.yml/badge.svg)](https://github.com/m8500321/claude-desktop-cn-toolkit/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![Live Tool](https://img.shields.io/badge/GitHub%20Pages-在线封号%2FKYC%20诊断台-orange.svg)](https://m8500321.github.io/claude-desktop-cn-toolkit/)
+[![Claude 5.6 Ready](https://img.shields.io/badge/Claude_5.6-Desktop_20.3155.1_%7C_Code_2.1.358-38bdf8.svg)](https://cchello.com/docs/claude-opus-5-6-sonnet-5-6?utm_source=github&utm_medium=oss&utm_campaign=cn_toolkit&utm_content=readme_badge)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-blue.svg)](#快速使用本机只读体检)
 
 面向国内 Windows / macOS 用户的 **Claude 桌面版（Claude Desktop）** 开源环境体检工具、常见报错排查手册与账号封禁/KYC 自救指南。
@@ -61,7 +63,9 @@ bash ./scripts/doctor.sh
 | 打开客户端停在 `claude.ai` 登录页 | 1. 未启用 3P 托管策略/本地配置；<br/>2. 旧托盘进程未彻底退出 | 彻底退出任务栏/菜单栏中的 Claude 进程后重开，或运行 `doctor` 脚本检查策略来源 |
 | 弹出 `Your card was declined` | 国内发卡行被 Stripe 拦截，或虚拟卡 BIN 段触发风控 | 勿短时间连续换卡重试（会累积风控分），检查 3DS 验证或改用应用商店内购 |
 | 收到 `Account Disabled` 或要求 KYC | IP 跳动/机房段、地区政策限制或多人拼车连坐 | 前往 [在线申诉信生成器](https://m8500321.github.io/claude-desktop-cn-toolkit/) 准备英文申诉材料，付费用户同步保留订单凭证 |
-| 对话频繁提示 `Limit reached` | 触发 Pro/Max 5 小时滚动窗口上限，或上下文未命中缓存 | 开启新窗口精简上下文，或对长任务改用支持 Prompt Caching 的按量接口 |
+| 对话频繁提示 `Limit reached` | 触发 Pro/Max 5 小时滚动窗口上限，或上下文未命中缓存 | 开启新窗口精简上下文，或对长任务改用支持原生 512-token Prompt Caching 的按量接口 |
+| 调用 **Opus 5.6 / Sonnet 5.6** 返回 `HTTP 403` | 本机 `Claude Code < 2.1.354` 或 `Desktop < 19.39161.7` 触发版本门控 | 升级至官方原版 **`Claude Desktop 20.3155.1` + `Code 2.1.358`**，或运行 `claude-desktop-doctor` 自检版本 |
+| 升级 5.6 后报 `HTTP 400` 或触发粘性误拒 | 发送了废弃的 `budget_tokens`/`temperature`/`thinking.disabled`，或误触 5.6 安全分类器 | 使用 [`claude-5-6-toolkit`](https://m8500321.github.io/claude-5-6-toolkit/) 自动迁移请求体，或查阅 [5.6 粘性拒绝恢复手册](https://cchello.com/docs/claude-5-6-refusal-sticky-fix?utm_source=github&utm_medium=oss&utm_campaign=cn_toolkit&utm_content=readme_refusal) |
 
 ---
 
@@ -79,7 +83,10 @@ bash ./scripts/doctor.sh
 
 ## 配套开源工具矩阵（MIT 开源）
 
-- **[`claude-cowork-cn-workflows`](https://github.com/m8500321/claude-cowork-cn-workflows)**：8 套 Claude 桌面版 Cowork 中文工作流模板、4 套可安装 Agent Skills 与 [在线 Prompt 定制器](https://m8500321.github.io/claude-cowork-cn-workflows/)
+- **[`claude-5-6-toolkit`](https://github.com/m8500321/claude-5-6-toolkit)**：Claude Opus 5.6 / Sonnet 5.6 破坏性参数迁移 CLI、3 主题 512-token 缓存状态栏与 `PreToolUse` 安全网（[在线工作台](https://m8500321.github.io/claude-5-6-toolkit/)）
+- **[`agent-skills-zh`](https://github.com/m8500321/agent-skills-zh)**：Addy Osmani 12.7 万★ 26 套生产级工程 Skill 中文与 5.6 适配版（[在线浏览器](https://m8500321.github.io/agent-skills-zh/)）
+- **[`claude-cowork-cn-workflows`](https://github.com/m8500321/claude-cowork-cn-workflows)**：10 套 Claude 桌面版 Cowork 中文工作流模板、5 套可安装 Agent Skills 与 [在线 Prompt 定制器](https://m8500321.github.io/claude-cowork-cn-workflows/)
+- **[`claude-desktop-mcp-templates`](https://github.com/m8500321/claude-desktop-mcp-templates)**：7 套最小权限 MCP JSON 模板、防泄密 Hook 与 [在线校验台](https://m8500321.github.io/claude-desktop-mcp-templates/)
 - **[`token-bill-check`](https://github.com/m8500321/token-bill-check)**：四类 Token（普通输入 / 输出 / 缓存读 / 缓存写）高精度按量账单核对器（[在线计算器](https://m8500321.github.io/token-bill-check/)）
 - **[`delivery-evidence-check`](https://github.com/m8500321/delivery-evidence-check)**：周报、需求与实验记录逐条标出处、查冲突的离线交付核对台（[在线核对台](https://m8500321.github.io/delivery-evidence-check/)）
 

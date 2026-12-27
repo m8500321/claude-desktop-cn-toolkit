@@ -1,7 +1,7 @@
 {
   "name": "claude-desktop-doctor",
-  "version": "1.1.0",
-  "description": "Read-only diagnostics for official Claude Desktop on Windows & macOS: verifies Anthropic digital signature, 3P policy precedence, and lingering tray processes.",
+  "version": "1.2.0",
+  "description": "Read-only diagnostics for official Claude Desktop 20.x & Claude Code 2.1.358+ (Opus/Sonnet 5.6) on Windows & macOS: verifies Anthropic digital signature, CLI >= 2.1.354 gate, 3P policy precedence, and lingering tray processes.",
   "bin": {
     "claude-desktop-doctor": "./bin/claude-desktop-doctor.js"
   },
